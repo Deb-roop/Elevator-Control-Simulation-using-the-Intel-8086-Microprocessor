@@ -1,0 +1,108 @@
+EMU8086 GENERATED LISTING. MACHINE CODE <- SOURCE.
+ 
+elevator.com -- emu8086 assembler version: 4.08  
+ 
+[ 9/25/2026  --  9:30:45 PM ] 
+ 
+===================================================================================================
+[LINE]     LOC: MACHINE CODE                          SOURCE
+===================================================================================================
+ 
+[   1]        :                                       org 100h
+[   2]        :                                       
+[   3]    0100: B7 31                                 mov bh, '1'              ; BH = Current floor (starts at floor 1)
+[   4]        :                                       
+[   5]    0102:                                       idle_loop:
+[   6]        :                                       ; Print prompt with current floor status
+[   7]    0102: BA 5C 01                              mov dx, offset msg_prompt
+[   8]    0105: B4 09                                 mov ah, 9
+[   9]    0107: CD 21                                 int 21h
+[  10]        :                                       
+[  11]    0109: 8A D7                                 mov dl, bh               ; Print current floor number
+[  12]    010B: B4 02                                 mov ah, 2
+[  13]    010D: CD 21                                 int 21h
+[  14]        :                                       
+[  15]    010F: BA 73 01                              mov dx, offset msg_input
+[  16]    0112: B4 09                                 mov ah, 9
+[  17]    0114: CD 21                                 int 21h
+[  18]        :                                       
+[  19]        :                                       ; Get user input
+[  20]    0116: B4 01                                 mov ah, 1
+[  21]    0118: CD 21                                 int 21h
+[  22]    011A: 8A D8                                 mov bl, al               ; BL = Target floor
+[  23]        :                                       
+[  24]        :                                       ; Validate input
+[  25]    011C: 80 FB 71                              cmp bl, 'q'
+[  26]    011F: 74 3A                                 je exit_prog
+[  27]    0121: 80 FB 31                              cmp bl, '1'
+[  28]    0124: 72 DC                                 jb idle_loop
+[  29]    0126: 80 FB 34                              cmp bl, '4'
+[  30]    0129: 77 D7                                 ja idle_loop
+[  31]        :                                       
+[  32]    012B:                                       move_loop:
+[  33]    012B: 3A FB                                 cmp bh, bl
+[  34]    012D: 74 23                                 je arrived_state
+[  35]        :                                       
+[  36]    012F: 7C 0B                                 jl step_up
+[  37]        :                                       
+[  38]        :                                       ; Move DOWN
+[  39]    0131: BA B1 01                              mov dx, offset msg_down
+[  40]    0134: B4 09                                 mov ah, 9
+[  41]    0136: CD 21                                 int 21h
+[  42]    0138: FE CF                                 dec bh
+[  43]    013A: EB 09                                 jmp print_step
+[  44]        :                                       
+[  45]    013C:                                       step_up:
+[  46]        :                                       ; Move UP
+[  47]    013C: BA 8F 01                              mov dx, offset msg_up
+[  48]    013F: B4 09                                 mov ah, 9
+[  49]    0141: CD 21                                 int 21h
+[  50]    0143: FE C7                                 inc bh
+[  51]        :                                       
+[  52]    0145:                                       print_step:
+[  53]    0145: 8A D7                                 mov dl, bh               ; Output reached floor number
+[  54]    0147: B4 02                                 mov ah, 2
+[  55]    0149: CD 21                                 int 21h
+[  56]        :                                       
+[  57]        :                                       ; --- EXACT 500 ITERATION DELAY ---
+[  58]    014B: B9 F4 01                              mov cx, 500              ; CX = 500 iterations (01F4h)
+[  59]    014E:                                       delay_500:
+[  60]    014E: E2 FE                                 loop delay_500           ; Decrements CX until 0 (500 times max)
+[  61]        :                                       ; ---------------------------------
+[  62]        :                                       
+[  63]    0150: EB D9                                 jmp move_loop
+[  64]        :                                       
+[  65]    0152:                                       arrived_state:
+[  66]    0152: BA D5 01                              mov dx, offset msg_arrive
+[  67]    0155: B4 09                                 mov ah, 9
+[  68]    0157: CD 21                                 int 21h
+[  69]    0159: EB A7                                 jmp idle_loop
+[  70]        :                                       
+[  71]    015B:                                       exit_prog:
+[  72]    015B: C3                                    ret
+[  73]        :                                       
+[  74]        :                                       ; String Definitions
+[  75]    015C: 0D 0A 0D 0A 5B 45 4C 45 56 41 54 4F   msg_prompt db 13, 10, 13, 10, '[ELEVATOR - Floor ', '$'
+                52 20 2D 20 46 6C 6F 6F 72 20 24    
+[  76]    0173: 5D 20 53 65 6C 65 63 74 20 28 31 2D   msg_input  db '] Select (1-4, q to quit): ', '$'
+                34 2C 20 71 20 74 6F 20 71 75 69 74 
+                29 3A 20 24                         
+[  77]    018F: 0D 0A 20 20 5E 20 4D 6F 76 69 6E 67   msg_up     db 13, 10, '  ^ Moving UP... reached floor ', '$'
+                20 55 50 2E 2E 2E 20 72 65 61 63 68 
+                65 64 20 66 6C 6F 6F 72 20 24       
+[  78]    01B1: 0D 0A 20 20 76 20 4D 6F 76 69 6E 67   msg_down   db 13, 10, '  v Moving DOWN... reached floor ', '$'
+                20 44 4F 57 4E 2E 2E 2E 20 72 65 61 
+                63 68 65 64 20 66 6C 6F 6F 72 20 24 
+                                                    
+[  79]    01D5: 0D 0A 20 20 2A 20 41 52 52 49 56 45   msg_arrive db 13, 10, '  * ARRIVED! Doors opening *', '$'
+                44 21 20 44 6F 6F 72 73 20 6F 70 65 
+                6E 69 6E 67 20 2A 24                
+[  80]        :                                       
+ 
+===================================================================================================
+ 
+
+
+
+
+===================================================================================================
