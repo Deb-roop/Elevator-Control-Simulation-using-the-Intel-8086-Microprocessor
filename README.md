@@ -27,15 +27,13 @@ This project models a sequential four-floor elevator control system in **244 byt
 
 ```text
 .
-├── README.md                    # Project documentation
-├── elevator.asm                 # 8086 assembly source code
-├── elevator.com                 # Assembled .COM executable (244 bytes)
-└── Elevator_Project_Report.pdf  # Complete open-ended project report
+├── README.md                        # Project documentation
+├── elevator.asm                     # 8086 assembly source code
+├── elevator.com                     # Assembled .COM executable (244 bytes)
+├── elevator.com.debug               # emu8086 debug symbol file
+├── elevator.com.list.txt            # Assembled listing (offsets, machine code, mnemonics)
+└── Elevator_Project_Report.pdf.pdf  # Complete open-ended project report
 ```
-
-*(Rename the uploaded report PDF to match your repository filename if needed.)*
-
----
 
 ## System Architecture & Memory Map
 
